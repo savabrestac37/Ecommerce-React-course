@@ -1,0 +1,46 @@
+import { Link, useParams } from "react-router-dom";
+import { getProductById } from "../Data/products";
+
+export default function ProductDetails() {
+  const { id } = useParams();
+  const product = getProductById(id);
+
+  if (!product) {
+    return (
+      <main className="page">
+        <div className="container">
+          <h1 className="page-title">Product Not Found</h1>
+          <Link to="/" className="btn btn-secondary">
+            Back to Home
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="page">
+      <div className="container">
+        <div className="product-detail">
+          <div className="product-detail-image">
+            <img src={product.image} alt={product.name} />
+          </div>
+
+          <div>
+            <h1 className="product-detail-name">{product.name}</h1>
+            <p className="product-detail-price">${product.price}</p>
+            <p className="product-detail-description">{product.description}</p>
+            <div className="product-card-actions">
+              <Link to="/checkout" className="btn btn-primary">
+                Add To Cart
+              </Link>
+              <Link to="/" className="btn btn-secondary">
+                Continue Shopping
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
