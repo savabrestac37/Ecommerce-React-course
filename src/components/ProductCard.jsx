@@ -12,13 +12,13 @@ export default function ProductCard({ product }) {
         <Link to={`/products/${product.id}`} className="btn btn-secondary">
           View Details
         </Link>
-        <Link
-          to="/checkout"
+        <button
+          type="button"
           className="btn btn-primary"
           onClick={() => addToCart(product.id)}
         >
           Add To Cart
-        </Link>
+        </button>
       </div>
     </div>
   );

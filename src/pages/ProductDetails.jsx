@@ -33,13 +33,13 @@ export default function ProductDetails() {
             <p className="product-detail-price">${product.price}</p>
             <p className="product-detail-description">{product.description}</p>
             <div className="product-card-actions">
-              <Link
-                to="/checkout"
+              <button
+                type="button"
                 className="btn btn-primary"
                 onClick={() => addToCart(product.id)}
               >
                 Add To Cart
-              </Link>
+              </button>
               <Link to="/" className="btn btn-secondary">
                 Continue Shopping
               </Link>
