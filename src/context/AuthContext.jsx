@@ -6,24 +6,50 @@ export default function AuthProvider({ children }) {
     const savedUsers = localStorage.getItem("users");
     return savedUsers ? JSON.parse(savedUsers) : [];
   });
+  const [currentUser, setCurrentUser] = useState(() => {
+    const savedUser = localStorage.getItem("currentUser");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
 
   function signUp(email, password) {
+    const exists = users.some((user) => user.email === email);
+    if (exists) {
+      return { ok: false, message: "Email already exists" };
+    }
+
     const newUser = { email, password };
     const nextUsers = [...users, newUser];
+
     setUsers(nextUsers);
+    setCurrentUser(newUser);
     localStorage.setItem("users", JSON.stringify(nextUsers));
-    return newUser;
+    localStorage.setItem("currentUser", JSON.stringify(newUser));
+
+    return { ok: true, user: newUser };
   }
 
   function login(email, password) {
-    return users.find(
+    const user = users.find(
       (existingUser) =>
         existingUser.email === email && existingUser.password === password,
     );
+
+    if (!user) {
+      return null;
+    }
+
+    setCurrentUser(user);
+    localStorage.setItem("currentUser", JSON.stringify(user));
+    return user;
+  }
+
+  function logout() {
+    setCurrentUser(null);
+    localStorage.removeItem("currentUser");
   }
 
   return (
-    <AuthContext.Provider value={{ signUp, login, users }}>
+    <AuthContext.Provider value={{ signUp, login, logout, currentUser }}>
       {children}
     </AuthContext.Provider>
   );

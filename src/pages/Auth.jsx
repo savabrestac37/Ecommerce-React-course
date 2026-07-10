@@ -1,16 +1,37 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/auth-context";
 
 export default function Auth() {
   const [mode, setMode] = useState("login");
+  const [authError, setAuthError] = useState("");
+  const { login, signUp } = useContext(AuthContext);
+  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm();
 
-  function onSubmit() {
-    mode === "login";
+  function onSubmit(data) {
+    setAuthError("");
+
+    if (mode === "signup") {
+      const result = signUp(data.email, data.password);
+      if (!result.ok) {
+        setAuthError(result.message);
+        return;
+      }
+    } else {
+      const user = login(data.email, data.password);
+      if (!user) {
+        setAuthError("Invalid email or password");
+        return;
+      }
+    }
+
+    navigate("/");
   }
 
   return (
@@ -21,6 +42,7 @@ export default function Auth() {
             {mode === "signup" ? "Sign Up" : "Login"}
           </h1>
           <form className="auth-form" onSubmit={handleSubmit(onSubmit)}>
+            {authError ? <p className="form-error">{authError}</p> : null}
             <div className="form-group">
               <label className="form-label" htmlFor="email">
                 Email
@@ -63,14 +85,26 @@ export default function Auth() {
             {mode === "signup" ? (
               <p>
                 Already have an account?{" "}
-                <span className="auth-link" onClick={() => setMode("login")}>
+                <span
+                  className="auth-link"
+                  onClick={() => {
+                    setAuthError("");
+                    setMode("login");
+                  }}
+                >
                   Login
                 </span>
               </p>
             ) : (
               <p>
                 Don`t have an account?{" "}
-                <span className="auth-link" onClick={() => setMode("signup")}>
+                <span
+                  className="auth-link"
+                  onClick={() => {
+                    setAuthError("");
+                    setMode("signup");
+                  }}
+                >
                   Sign up
                 </span>
               </p>

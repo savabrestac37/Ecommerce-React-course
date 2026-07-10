@@ -1,8 +1,10 @@
 import { Link, useParams } from "react-router-dom";
 import { getProductById } from "../Data/products";
+import { useCart } from "../context/CartContext";
 
 export default function ProductDetails() {
   const { id } = useParams();
+  const { addToCart } = useCart();
   const product = getProductById(id);
 
   if (!product) {
@@ -31,7 +33,11 @@ export default function ProductDetails() {
             <p className="product-detail-price">${product.price}</p>
             <p className="product-detail-description">{product.description}</p>
             <div className="product-card-actions">
-              <Link to="/checkout" className="btn btn-primary">
+              <Link
+                to="/checkout"
+                className="btn btn-primary"
+                onClick={() => addToCart(product.id)}
+              >
                 Add To Cart
               </Link>
               <Link to="/" className="btn btn-secondary">
